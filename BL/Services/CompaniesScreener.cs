@@ -15,7 +15,7 @@ namespace BL.Services
 {
     public class CompaniesScreener
     {
-        private string workingFolder = Constants.WorkingDirectory;        
+        private string workingFolder = AppSettings.Current.WorkingDirectory;        
 
         public string currentTicker;
         public List<Company> currentfilteredCompanies;

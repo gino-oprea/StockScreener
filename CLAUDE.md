@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Overview
 
-Windows Forms (.NET 9) stock screener. It estimates intrinsic value with a 10-year discounted cash flow model, using Roic.ai fundamentals stored as local JSON and live prices scraped from Finviz.
+Windows Forms (.NET 9) stock screener. It estimates intrinsic value with a 10-year discounted cash flow model, using fundamentals from DeepValueHunter.com or Roic.ai stored as local JSON and live prices scraped from Finviz.
 
 ## Commands
 
@@ -25,16 +25,23 @@ There is no test project and no lint configuration.
 - `StockScreener.csproj` (repo root, `net9.0-windows7.0`): the UI, all in `Form1`. The `BL/` folder sits inside this project's directory and is excluded with `Compile Remove="BL\**"`.
 - `BL/BL.csproj` (`net9.0`): data loading, scraping and valuation. It has no WinForms dependency.
 
-## Local data (not in git)
+## Data source and local data
 
-`Constants.WorkingDirectory` is a relative path to a folder with one subfolder per ticker. Folder names are uppercase, and share classes use a dash. Each holds `{TICKER}_{dataset}.json`, where the datasets loaded are `profile`, `income_statement`, `balance_sheet`, `cash_flow_statement`, `per_share_data`, `profitability_ratios` and `valuation_multiples`. The data lives under the gitignored `bin/` output, so deleting `bin/` deletes it. No code in this repo downloads it.
+`settings.json` (repo root, copied to the output folder when newer, read once at startup from the exe's folder by `BL/AppSettings.cs`) selects the data source (`DeepValueHunter` or `RoicAI`) and its folder. Folders are relative to the current directory. `Program` shows a message box if the settings or the folder are invalid.
+
+Each data folder has one subfolder per ticker. Folder names are uppercase, and share classes use a dash. The data lives under the gitignored `bin/` output, so deleting `bin/` deletes it. No code in this repo downloads it.
+
+- **DeepValueHunter:** one `{TICKER}_financials.json`. Values are keyed by section (`income`, `balance`, `cashflow`, `keydata`), `annual`/`quarterly`, period (`"2025"`, `"TTM"`) and currency. `keydata` has no currency level and is in the reported currency.
+- **RoicAI:** one `{TICKER}_{dataset}.json` per dataset: `profile`, `income_statement`, `balance_sheet`, `cash_flow_statement`, `per_share_data`, `profitability_ratios` and `valuation_multiples`. No TTM.
+
+To add a source: add raw models and an adapter in their own folder, a `DataSource` value, and a case in `CompanyDataAggregator.GetFinancialData`.
 
 ## Data flow
 
 `CompanyDataAggregator.GetCompany(ticker)` (`BL/Services`) is the pipeline for both the single-ticker search and the bulk screener:
 
-1. Deserialize the ticker's JSON files into `RoicAiCompany` (the raw API shape).
-2. `CompanyRoicAiAdapter` maps that to `Company`/`Financials` (`BL/Models`, the domain model, which also contains the valuation logic). The raw models and the adapter are in `BL/RoicAI`; the JSON file loading is in `CompanyDataAggregator`.
+1. Deserialize the ticker's JSON into the raw model of the selected source: `DeepValueHunterCompany` or `RoicAiCompany`.
+2. `CompanyDeepValueHunterAdapter` or `CompanyRoicAiAdapter` maps that to `Company`/`Financials` (`BL/Models`, the domain model, which also contains the valuation logic). The raw models and adapters are in `BL/DeepValueHunter.com` (namespace `BL.DeepValueHunter`) and `BL/RoicAI`; the JSON file loading is in `CompanyDataAggregator`.
 3. `FinvizHelper` adds name, current price, market cap and P/E. This needs `SharesOutstanding` and `EPS` from step 2, so the order matters.
 4. `Company.CalculateValues()` sets `Growth`, the terminal multiple, the intrinsic value and the 10/30/50% margin-of-safety values. It is the only public calculation method and must run after the model is populated. `Form1` also calls it with user-entered overrides to recalculate the intrinsic value.
 
@@ -42,12 +49,13 @@ There is no test project and no lint configuration.
 
 ## Conventions and pitfalls
 
-- **Ordering:** the JSON is newest year first. The adapter keeps the latest 10 years and reverses them, so `Financials` lists are oldest first and `.Last()` is the latest year.
-- **Alignment:** the adapter pairs values with years by list index, using income-statement years for balance sheet and cash flow data, and profitability-ratio years for per-share data.
+- **Ordering:** `Financials` lists hold the latest 10 fiscal years, oldest first, plus TTM at the end for DeepValueHunter. `.Last()` is the latest value. Roic.ai JSON is newest first, so its adapter reverses it.
+- **TTM:** it counts as the latest year in the averages, except when `YearVal.ExcludedFromAverages` is set because it is not newer than the last fiscal year. This is decided per statement, since their TTM end dates can differ. A TTM older than the last fiscal year gets a null value. New averages must respect this flag.
+- **Currency:** the DeepValueHunter adapter uses the quote currency (USD) values, also for foreign filers. Roic.ai values are in the reported currency, while Finviz prices are in USD.
+- **Alignment:** the DeepValueHunter adapter matches by period key. The Roic.ai adapter pairs values with years by list index, using income-statement years for balance sheet and cash flow data, and profitability-ratio years for per-share data.
 - **Units:** statement totals and share counts are divided by 1e9 (billions). EPS, FCF per share, margins and ROIC are not scaled.
 - **Valuation rules:** `Growth` is the mean of the growth averages (operating margin and ROIC excluded), capped at 15. The terminal multiple is the median historical P/FCF capped at 15, or floored `Growth` if higher. If book equity exceeds the DCF result, equity is used as the intrinsic value.
 - **Swallowed errors:** `GetCompany` catches everything and returns `null`, and the screener loop has an empty `catch`. Missing data or a broken scrape therefore shows up as missing results, not an error. Break inside those catches when debugging.
 - **Finviz scraping** matches CSS class names line by line, and the company name is read from two lines after its match. When names or prices go missing, check `FinvizHelper` and the URL in `CompanyDataAggregator.GetGeneralInfo` against the current page first.
 - **Filter order:** `PriceFilter` enum values must match the item order of `cbFilterValue` in `Form1.Designer.cs`, which is cast by index.
-- **Duplicated logic:** the "average of last 3 years' FCF, else last positive" starting cash flow exists in both `Company` and `Form1.bgwCheckCompany_RunWorkerCompleted`.
 - Some code comments are in Romanian.

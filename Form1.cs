@@ -10,6 +10,7 @@ using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
 using System.Windows.Forms;
+using BL;
 using BL.Models;
 using BL.Services;
 
@@ -36,6 +37,7 @@ namespace StockScreener
         public Form1()
         {
             InitializeComponent();
+            Text = $"{Text} - {AppSettings.Current.DataSource}";
 
             cbFilterValue.SelectedIndex = 2;
 
@@ -79,7 +81,7 @@ namespace StockScreener
                 dt.Columns.Add("Item");
                 for (int i = 0; i < company.Financials.NetIncome.Count; i++)
                 {
-                    dt.Columns.Add(company.Financials.NetIncome[i].Year.ToString());
+                    dt.Columns.Add(company.Financials.NetIncome[i].Label);
                 }
 
                 AddRow("Revenue", company.Financials.Revenue, dt);
@@ -110,7 +112,7 @@ namespace StockScreener
                 {
                     for (int j = 1; j < dt.Columns.Count; j++)
                     {
-                        if (dt.Columns[j].ColumnName.Trim() == values[i].Year.ToString())
+                        if (dt.Columns[j].ColumnName.Trim() == values[i].Label)
                             dr[j] = String.Format("{0:0.00}", values[i].Value) + (values[i].Growth != null ? "   (" + String.Format("{0:0.0}", values[i].Growth) + "%)" : "");
                     }
                 }
@@ -281,18 +283,10 @@ namespace StockScreener
 
                     lblFinancialDataCurrency.Text = company.FinancialDataCurrency;
 
-                    var avgCf = company.Financials.FreeCashFlow.Skip(company.Financials.FreeCashFlow.Count() - 3).Select(c => c.Value).Average(); //media ultimilor 3 ani                    
-
-                    if (avgCf > 0)
-                        txtLastFreeCashFlow.Text = String.Format("{0:0.00}", (decimal)avgCf);
-                    else
-                    {
-                        var lastCf = company.Financials.FreeCashFlow.FindLast(c => c.Value > 0);
-                        if (lastCf != null)
-                            txtLastFreeCashFlow.Text = String.Format("{0:0.00}", (decimal)lastCf.Value);
-                        else
-                            throw new Exception("No positive cashflow found!");
-                    }
+                    var startingCashFlow = company.GetStartingCashFlow();
+                    if (startingCashFlow == null)
+                        throw new Exception("No positive cashflow found!");
+                    txtLastFreeCashFlow.Text = String.Format("{0:0.00}", startingCashFlow);
 
                     gvFinancials.DataSource = bindingSourceKeyValues;
                     foreach (DataGridViewColumn col in gvFinancials.Columns)

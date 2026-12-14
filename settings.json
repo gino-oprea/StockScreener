@@ -1,0 +1,7 @@
+{
+  "DataSource": "DeepValueHunter",
+  "DataFolders": {
+    "DeepValueHunter": "DeepValueHunter.com\\Companies",
+    "RoicAI": "Roic.ai\\Companies"
+  }
+}

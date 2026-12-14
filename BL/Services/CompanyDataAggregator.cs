@@ -8,13 +8,14 @@ using Newtonsoft.Json.Linq;
 using BL.Utils;
 using BL.OnlineDataHelpers;
 using BL.RoicAI;
+using BL.DeepValueHunter;
 
 
 namespace BL.Services
 {
     public class CompanyDataAggregator
     {
-        private string workingFolder = Constants.WorkingDirectory;
+        private string workingFolder = AppSettings.Current.WorkingDirectory;
 
         private Company company;
         public CompanyDataAggregator() 
@@ -67,13 +68,26 @@ namespace BL.Services
                 var companyFolder = childFolders.FirstOrDefault(f => Path.GetFileName(f) == ticker);
                 if (companyFolder != null)
                 {                    
-                    RoicAiCompany roicAiCompany = MapJsonToRoicAiCompany(companyFolder, ticker);
-
-                    //adapter for converting roicAiCompany to Company                    
-                    CompanyRoicAiAdapter.MergeCompanyFromRoicAi(roicAiCompany, company);
+                    //each data source has its own raw model and an adapter that converts it to Company
+                    switch (AppSettings.Current.DataSource)
+                    {
+                        case DataSource.DeepValueHunter:
+                            DeepValueHunterCompany deepValueHunterCompany = MapJsonToDeepValueHunterCompany(companyFolder, ticker);
+                            CompanyDeepValueHunterAdapter.MergeCompanyFromDeepValueHunter(deepValueHunterCompany, company);
+                            break;
+                        case DataSource.RoicAI:
+                            RoicAiCompany roicAiCompany = MapJsonToRoicAiCompany(companyFolder, ticker);
+                            CompanyRoicAiAdapter.MergeCompanyFromRoicAi(roicAiCompany, company);
+                            break;
+                    }
                 }
             }            
         }                    
+
+        private DeepValueHunterCompany MapJsonToDeepValueHunterCompany(string companyFolder, string ticker)
+        {
+            return GetJsonToModel<DeepValueHunterCompany>(Path.Combine(companyFolder, $"{ticker}_financials.json"));
+        }
 
         private RoicAiCompany MapJsonToRoicAiCompany(string companyFolder, string ticker)
          {

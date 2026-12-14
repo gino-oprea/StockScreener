@@ -72,6 +72,17 @@ namespace BL.Models
                 sharesOutstanding, terminalMultiple ?? Average_P_FCF_Multiple.Value);
         }
 
+        /// <summary>
+        /// Cash flow used as the base of the valuation: the average of the last 3 years,
+        /// or the last positive one if the average is not positive. Null if there is none.
+        /// </summary>
+        public decimal? GetStartingCashFlow()
+        {
+            var avgCf = Financials.FreeCashFlow.Where(c => !c.ExcludedFromAverages).TakeLast(3).Select(c => c.Value).Average(); //media ultimilor 3 ani
+
+            return avgCf > 0 ? avgCf : Financials.FreeCashFlow.FindLast(c => c.Value > 0)?.Value;
+        }
+
         private List<decimal> CalculateIntrinsicAndDiscountedValues(decimal? lastCashFlow = null, int discountedInterestRate = 13,
             decimal? growth = null, decimal? sharesOutstanding = null, int terminalMultiple = 10)
         {
@@ -80,19 +91,9 @@ namespace BL.Models
 
             if (lastCashFlow == null)
             {
-                var avgCf = Financials.FreeCashFlow.Skip(Financials.FreeCashFlow.Count() - 3).Select(c => c.Value).Average(); //media ultimilor 3 ani
-                //this.Financials.FreeCashFlow.Average(c => c.Value);
-
-                if (avgCf > 0)
-                    lastCashFlow = (decimal)avgCf;
-                else
-                {
-                    var lastCf = Financials.FreeCashFlow.FindLast(c => c.Value > 0);
-                    if (lastCf != null)
-                        lastCashFlow = (decimal)lastCf.Value;
-                    else
-                        return new List<decimal>() { 0, 0, 0, 0 };
-                }               
+                lastCashFlow = GetStartingCashFlow();
+                if (lastCashFlow == null)
+                    return new List<decimal>() { 0, 0, 0, 0 };
             }            
 
             if (growth == null)
@@ -197,7 +198,7 @@ namespace BL.Models
             decimal? growth = null;
 
             //take last because was already reversed to have the most recent year at the end of the list, if there are less than 5 years, take all
-            List<YearVal> last5years = FinancialIndicator.Where(y => y.Value.HasValue).TakeLast(Math.Min(FinancialIndicator.Count, 5)).ToList();
+            List<YearVal> last5years = FinancialIndicator.Where(y => y.Value.HasValue && !y.ExcludedFromAverages).TakeLast(Math.Min(FinancialIndicator.Count, 5)).ToList();
             
 
             if (last5years != null && last5years.Count > 0)
@@ -247,7 +248,7 @@ namespace BL.Models
 
 
             
-            List<YearVal> last5yearsROIC = Financials.ROIC.TakeLast(Math.Min(FinancialIndicator.Count, 5)).ToList();            
+            List<YearVal> last5yearsROIC = Financials.ROIC.Where(r => !r.ExcludedFromAverages).TakeLast(Math.Min(FinancialIndicator.Count, 5)).ToList();            
 
             AverageROIC = last5yearsROIC.Select(r => r.Value).Average();
         }
