@@ -35,7 +35,7 @@ namespace BL.Services
 
                 company.Ticker = tickerSymbol;
 
-                company.CalculateIntrinsicAndDiscountedValues(discountedInterestRate: discountedInterestRate, terminalMultiple: company.Average_P_FCF_Multiple.Value);
+                company.CalculateValues(discountedInterestRate);
 
                 if (company.MarketCap == null && company.SharesOutstanding != null && company.CurrentPrice != null)
                     company.MarketCap = company.SharesOutstanding * company.CurrentPrice;
@@ -71,8 +71,6 @@ namespace BL.Services
 
                     //adapter for converting roicAiCompany to Company                    
                     CompanyRoicAiAdapter.MergeCompanyFromRoicAi(roicAiCompany, company);
-
-                    company.CalculateGrowthAverages();//also sets up the average price to FCF if it's not available from macrotrends
                 }
             }            
         }                    

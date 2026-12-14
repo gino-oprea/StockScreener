@@ -58,7 +58,21 @@ namespace BL.Models
         public Financials Financials { get; set; }
 
 
-        public List<decimal> CalculateIntrinsicAndDiscountedValues(decimal? lastCashFlow = null, int discountedInterestRate = 13,
+        /// <summary>
+        /// Calculates growth averages, terminal multiple and intrinsic values.
+        /// Call it once the company is fully populated (financials, shares, price).
+        /// The optional arguments override the calculated inputs of the valuation.
+        /// </summary>
+        public List<decimal> CalculateValues(int discountedInterestRate = 13, decimal? lastCashFlow = null,
+            decimal? growth = null, decimal? sharesOutstanding = null, int? terminalMultiple = null)
+        {
+            CalculateGrowthAverages();
+
+            return CalculateIntrinsicAndDiscountedValues(lastCashFlow, discountedInterestRate, growth,
+                sharesOutstanding, terminalMultiple ?? Average_P_FCF_Multiple.Value);
+        }
+
+        private List<decimal> CalculateIntrinsicAndDiscountedValues(decimal? lastCashFlow = null, int discountedInterestRate = 13,
             decimal? growth = null, decimal? sharesOutstanding = null, int terminalMultiple = 10)
         {
             if (Financials.FreeCashFlow.Count < 4)
@@ -238,7 +252,7 @@ namespace BL.Models
             AverageROIC = last5yearsROIC.Select(r => r.Value).Average();
         }
 
-        public void CalculateGrowthAverages()
+        private void CalculateGrowthAverages()
         {
             decimal latestShortTermDebt = Financials.ShortTermDebt[Financials.ShortTermDebt.Count - 1].Value ?? 0;
             decimal latestLongTermDebt = Financials.LongTermDebt[Financials.LongTermDebt.Count - 1].Value ?? 0;

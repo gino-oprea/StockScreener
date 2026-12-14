@@ -120,9 +120,12 @@ namespace StockScreener
 
         private void btnCalculateIntrinsicValue_Click(object sender, EventArgs e)
         {
-            var values = company.CalculateIntrinsicAndDiscountedValues(Convert.ToDecimal(txtLastFreeCashFlow.Text), Convert.ToInt32(txtDiscountInterestRate.Text),
-                Convert.ToDecimal(txtGrowth.Text),
-                decimal.Parse(txtSharesOutstanding.Text), Convert.ToInt32(txtTerminalMultiple.Text));
+            var values = company.CalculateValues(
+                discountedInterestRate: Convert.ToInt32(txtDiscountInterestRate.Text),
+                lastCashFlow: Convert.ToDecimal(txtLastFreeCashFlow.Text),
+                growth: Convert.ToDecimal(txtGrowth.Text),
+                sharesOutstanding: decimal.Parse(txtSharesOutstanding.Text),
+                terminalMultiple: Convert.ToInt32(txtTerminalMultiple.Text));
 
 
             DataTable dtIntrinsicValues = BuildIntriniscValuesDataTable(values);

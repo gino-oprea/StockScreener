@@ -63,8 +63,6 @@ namespace BL.Services
 
                         if (filter != null)
                         {
-                            //List<decimal> values = company.CalculateIntrinsicAndDiscountedValues(discountedInterestRate: filter.DiscountRate, terminalMultiple: company.Average_P_FCF_Multiple.Value);
-
                             if (company.Financials != null)
                             {
                                 if (company.Financials.FreeCashFlow.Count > 2

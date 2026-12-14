@@ -35,9 +35,8 @@ There is no test project and no lint configuration.
 
 1. Deserialize the ticker's JSON files into `RoicAiCompany` (the raw API shape).
 2. `CompanyRoicAiAdapter` maps that to `Company`/`Financials` (`BL/Models`, the domain model, which also contains the valuation logic). The raw models and the adapter are in `BL/RoicAI`; the JSON file loading is in `CompanyDataAggregator`.
-3. `Company.CalculateGrowthAverages()` sets `Growth` and the terminal multiple.
-4. `FinvizHelper` adds name, current price, market cap and P/E. This needs `SharesOutstanding` and `EPS` from step 2, so the order matters.
-5. `Company.CalculateIntrinsicAndDiscountedValues()` sets the intrinsic value and the 10/30/50% margin-of-safety values.
+3. `FinvizHelper` adds name, current price, market cap and P/E. This needs `SharesOutstanding` and `EPS` from step 2, so the order matters.
+4. `Company.CalculateValues()` sets `Growth`, the terminal multiple, the intrinsic value and the 10/30/50% margin-of-safety values. It is the only public calculation method and must run after the model is populated. `Form1` also calls it with user-entered overrides to recalculate the intrinsic value.
 
 `CompaniesScreener.GetFilteredCompanies` (also `BL/Services`) runs this for every ticker folder, sleeping 200-400 ms between companies to throttle Finviz requests. It runs on a `BackgroundWorker`; `Form1` timers poll its public fields (`currentTicker`, `progress`, `currentfilteredCompanies`) to show live progress.
 
