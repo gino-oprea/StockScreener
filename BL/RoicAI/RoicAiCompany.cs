@@ -6,7 +6,7 @@ using System.Globalization;
 using System.Text;
 using BL.Utils;
 
-namespace BL.Models
+namespace BL.RoicAI
 {
     public class RoicAiCompany
     {

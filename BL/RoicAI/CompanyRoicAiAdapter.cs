@@ -1,12 +1,11 @@
 ﻿using BL.Models;
-using BL.ModelsUI;
 using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
 using System.Text;
 
-namespace BL.Adapters
+namespace BL.RoicAI
 {
     public class CompanyRoicAiAdapter
     {

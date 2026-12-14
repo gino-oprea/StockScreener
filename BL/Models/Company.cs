@@ -5,7 +5,7 @@ using System.Linq;
 using System.IO;
 using System.Runtime.Serialization.Formatters.Binary;
 
-namespace BL.ModelsUI
+namespace BL.Models
 {
     public enum FinancialAverageType
     {

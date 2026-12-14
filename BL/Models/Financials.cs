@@ -2,7 +2,7 @@
 using System.Collections.Generic;
 using System.Text;
 
-namespace BL.ModelsUI
+namespace BL.Models
 {
     [Serializable]
     public class Financials

@@ -1,4 +1,4 @@
-﻿using BL.Adapters;
+﻿using BL.Models;
 using Newtonsoft.Json;
 using System;
 using System.Collections.Generic;
@@ -11,7 +11,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using System.Timers;
 
-namespace BL.ModelsUI
+namespace BL.Services
 {
     public class CompaniesScreener
     {

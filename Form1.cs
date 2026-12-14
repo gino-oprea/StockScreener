@@ -10,7 +10,8 @@ using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
 using System.Windows.Forms;
-using BL.ModelsUI;
+using BL.Models;
+using BL.Services;
 
 namespace StockScreener
 {

@@ -1,4 +1,4 @@
-﻿using BL.Adapters;
+﻿using BL.Models;
 using Newtonsoft.Json;
 using System;
 using System.Collections.Generic;
@@ -7,10 +7,10 @@ using System.Linq;
 using Newtonsoft.Json.Linq;
 using BL.Utils;
 using BL.OnlineDataHelpers;
-using BL.Models;
+using BL.RoicAI;
 
 
-namespace BL.ModelsUI
+namespace BL.Services
 {
     public class CompanyDataAggregator
     {

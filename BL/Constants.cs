@@ -6,6 +6,6 @@ namespace BL
 {
     internal static class Constants
     {        
-        public const string WorkingDirectory = "Companies_2026";
+        public const string WorkingDirectory = "Roic.ai\\Companies";
     }
 }
