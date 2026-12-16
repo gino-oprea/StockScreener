@@ -20,6 +20,16 @@
             <Setter Property="RowSpacing" Value="8" />
             <Setter Property="ColumnSpacing" Value="10" />
         </Style>
+        <!-- Small borderless icon button -->
+        <Style Selector="Button.icon">
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="Padding" Value="6" />
+            <Setter Property="Foreground" Value="{StaticResource MutedText}" />
+        </Style>
+        <Style Selector="Button.icon:pointerover /template/ ContentPresenter">
+            <Setter Property="Background" Value="{StaticResource HeaderRow}" />
+        </Style>
         <!-- Valuation inputs: caption above the box -->
         <Style Selector="StackPanel.field">
             <Setter Property="Spacing" Value="3" />
@@ -37,6 +47,11 @@
             <Setter Property="Foreground" Value="{StaticResource NegativeText}" />
         </Style>
     </UserControl.Styles>
+
+    <UserControl.Resources>
+        <!-- Counter-clockwise arrow -->
+        <StreamGeometry x:Key="ResetIcon">M13,3A9,9 0 0,0 4,12H1L4.89,15.89L4.96,16.03L9,12H6A7,7 0 0,1 13,5A7,7 0 0,1 20,12A7,7 0 0,1 13,19C11.07,19 9.32,18.21 8.06,16.94L6.64,18.36C8.27,20 10.5,21 13,21A9,9 0 0,0 22,12A9,9 0 0,0 13,3Z</StreamGeometry>
+    </UserControl.Resources>
 
     <Grid RowDefinitions="Auto,*,Auto" RowSpacing="12">
 
@@ -151,7 +166,13 @@
 
             <Border Grid.Column="1" Classes="card">
                 <StackPanel>
-                    <TextBlock Classes="section" Text="Valuation inputs" />
+                    <Grid ColumnDefinitions="*,Auto" Margin="0,0,0,10">
+                        <TextBlock Classes="section" Text="Valuation inputs" Margin="0" VerticalAlignment="Center" />
+                        <Button Grid.Column="1" Classes="icon" Margin="0,-6,-6,-6" Command="{Binding ResetInputsCommand}"
+                                ToolTip.Tip="Reset to the calculated values">
+                            <PathIcon Width="14" Height="14" Data="{StaticResource ResetIcon}" />
+                        </Button>
+                    </Grid>
                     <Grid ColumnDefinitions="*,*" RowDefinitions="Auto,Auto,Auto" ColumnSpacing="12" RowSpacing="8">
                         <StackPanel Classes="field">
                             <TextBlock Classes="caption" Text="Discount rate %" />

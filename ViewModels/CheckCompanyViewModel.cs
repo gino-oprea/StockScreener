@@ -17,10 +17,20 @@ public record FinancialCell(string Value, string Growth, bool IsNegativeGrowth);
 public record FinancialRow(string Item, FinancialCell?[] Cells);
 
 
+/// <summary>Valuation inputs and results as the search calculated them, before any user override.</summary>
+public record CalculatedValuation(string DiscountRate, string Growth, string LastFreeCashFlow, string TerminalMultiple,
+    string SharesOutstanding, decimal? IntrinsicValue, decimal? IntrinsicValue30, decimal? IntrinsicValue50);
+
 public partial class CheckCompanyViewModel : ViewModelBase
 {
     private readonly MainWindowViewModel main;
     private Company? company;
+
+    /// <summary>Discount rate the search values companies at (the default of <see cref="CompanyDataAggregator.GetCompany"/>).</summary>
+    private const string CalculatedDiscountRate = "13";
+
+    /// <summary>The inputs and results as calculated by the search, restored by <see cref="ResetInputsCommand"/>.</summary>
+    private CalculatedValuation? calculated;
 
     public CheckCompanyViewModel(MainWindowViewModel main)
     {
@@ -62,7 +72,7 @@ public partial class CheckCompanyViewModel : ViewModelBase
     /// <summary>True when the price is above the intrinsic value: the comparison text is then red, otherwise green.</summary>
     [ObservableProperty] private bool isPriceAboveValue;
 
-    [ObservableProperty] [NotifyCanExecuteChangedFor(nameof(RecalculateCommand))] private bool hasCompany;
+    [ObservableProperty] [NotifyCanExecuteChangedFor(nameof(RecalculateCommand), nameof(ResetInputsCommand))] private bool hasCompany;
 
     private bool CanSearch() => !string.IsNullOrWhiteSpace(Ticker);
 
@@ -99,17 +109,18 @@ public partial class CheckCompanyViewModel : ViewModelBase
         TerminalMultiple = company.Average_P_FCF_Multiple?.ToString() ?? "";
         FinancialDataCurrency = company.FinancialDataCurrency ?? "";
 
+        DiscountRate = CalculatedDiscountRate;
         FillFinancials(company);
         SetIntrinsicValues(company.IntrinsicValue, company.IntrinsicValue_Discounted30, company.IntrinsicValue_Discounted50);
 
         var startingCashFlow = company.GetStartingCashFlow();
-        if (startingCashFlow == null)
-        {
-            LastFreeCashFlow = "";
-            main.ErrorMessage = "No positive cashflow found!";
-            return;
-        }
         LastFreeCashFlow = Format(startingCashFlow);
+        if (startingCashFlow == null)
+            main.ErrorMessage = "No positive cashflow found!";
+
+        // Snapshot before any Recalculate, which changes the company's values.
+        calculated = new CalculatedValuation(DiscountRate, Growth, LastFreeCashFlow, TerminalMultiple, SharesOutstanding,
+            company.IntrinsicValue, company.IntrinsicValue_Discounted30, company.IntrinsicValue_Discounted50);
     }
 
     [RelayCommand(CanExecute = nameof(HasCompany))]
@@ -144,6 +155,22 @@ public partial class CheckCompanyViewModel : ViewModelBase
         {
             main.ErrorMessage = ex.Message;
         }
+    }
+
+    /// <summary>Restores the valuation inputs and the intrinsic values the search calculated.</summary>
+    [RelayCommand(CanExecute = nameof(HasCompany))]
+    private void ResetInputs()
+    {
+        if (calculated == null)
+            return;
+
+        main.ErrorMessage = "";
+        DiscountRate = calculated.DiscountRate;
+        Growth = calculated.Growth;
+        LastFreeCashFlow = calculated.LastFreeCashFlow;
+        TerminalMultiple = calculated.TerminalMultiple;
+        SharesOutstanding = calculated.SharesOutstanding;
+        SetIntrinsicValues(calculated.IntrinsicValue, calculated.IntrinsicValue30, calculated.IntrinsicValue50);
     }
 
     private void SetIntrinsicValues(decimal? value, decimal? discounted30, decimal? discounted50)
