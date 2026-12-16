@@ -1,0 +1,32 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="StockScreener.Views.Spinner"
+             Width="20" Height="20">
+
+    <!-- Circular loading indicator: a faint ring with a rotating green arc. Size it with Width/Height. -->
+    <UserControl.Styles>
+        <Style Selector="Arc.spinnerArc">
+            <Style.Animations>
+                <Animation Duration="0:0:0.8" IterationCount="Infinite">
+                    <KeyFrame Cue="0%">
+                        <Setter Property="RotateTransform.Angle" Value="0" />
+                    </KeyFrame>
+                    <KeyFrame Cue="100%">
+                        <Setter Property="RotateTransform.Angle" Value="360" />
+                    </KeyFrame>
+                </Animation>
+            </Style.Animations>
+        </Style>
+    </UserControl.Styles>
+
+    <Panel>
+        <Ellipse Stroke="#DCFCE7" StrokeThickness="2.5" />
+        <Arc Classes="spinnerArc"
+             Stroke="#16A34A" StrokeThickness="2.5" StrokeLineCap="Round"
+             StartAngle="0" SweepAngle="100">
+            <Arc.RenderTransform>
+                <RotateTransform />
+            </Arc.RenderTransform>
+        </Arc>
+    </Panel>
+</UserControl>

@@ -1,6 +1,7 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:vm="using:StockScreener.ViewModels"
+             xmlns:views="using:StockScreener.Views"
              x:Class="StockScreener.Views.ScreenerView"
              x:DataType="vm:ScreenerViewModel">
 
@@ -75,7 +76,7 @@
         <!-- Status -->
         <Grid Grid.Row="1" ColumnDefinitions="Auto,*,Auto" MinHeight="20">
             <StackPanel Orientation="Horizontal" Spacing="10" IsVisible="{Binding IsRunning}">
-                <ProgressBar IsIndeterminate="True" Width="80" VerticalAlignment="Center" />
+                <views:Spinner Width="18" Height="18" VerticalAlignment="Center" />
                 <TextBlock Classes="label">
                     <Run Text="Checking" />
                     <Run Text="{Binding CurrentTicker}" FontWeight="SemiBold" />
