@@ -5,7 +5,7 @@
         x:Class="StockScreener.Views.MainWindow"
         x:DataType="vm:MainWindowViewModel"
         Icon="/Resources/stoks.ico"
-        Title="{Binding Title}"
+        Title="Stock Screener"
         Width="1280" Height="800"
         MinWidth="1100" MinHeight="640"
         Background="{StaticResource PageBackground}"

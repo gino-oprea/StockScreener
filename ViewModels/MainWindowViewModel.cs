@@ -1,4 +1,3 @@
-using BL;
 using CommunityToolkit.Mvvm.ComponentModel;
 
 namespace StockScreener.ViewModels;
@@ -10,8 +9,6 @@ public partial class MainWindowViewModel : ViewModelBase
         CheckCompany = new CheckCompanyViewModel(this);
         Screener = new ScreenerViewModel(this);
     }
-
-    public string Title => $"Stock Screener - {AppSettings.Current.DataSource}";
 
     public CheckCompanyViewModel CheckCompany { get; }
     public ScreenerViewModel Screener { get; }
