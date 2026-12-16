@@ -22,7 +22,7 @@ There is no test project and no lint configuration.
 
 ## Projects
 
-- `StockScreener.csproj` (repo root, `net9.0-windows7.0`, kept so the output folder that holds the data does not move): the Avalonia 12 UI, MVVM with CommunityToolkit.Mvvm. `MainWindow` has two tabs, `Views/CheckCompanyView` and `Views/ScreenerView`, each with a view model in `ViewModels/`, matched by `ViewLocator`. Tables use the built-in `TableView`, not the deprecated DataGrid package. The financials table's year columns are created in `CheckCompanyView.axaml.cs` from `YearLabels`. The `BL/` folder sits inside this project's directory and is excluded with `Compile Remove="BL\**"` (and `AvaloniaXaml Remove`).
+- `StockScreener.csproj` (repo root, `net9.0-windows7.0`, kept so the output folder that holds the data does not move): the Avalonia 12 UI, MVVM with CommunityToolkit.Mvvm. `MainWindow` has two tabs, `Views/CheckCompanyView` and `Views/ScreenerView`, each with a view model in `ViewModels/`, matched by `ViewLocator`. Tables use the built-in `TableView`, not the deprecated DataGrid package. The financials table's year columns are created in `CheckCompanyView.axaml.cs` from `YearLabels`. Numeric text boxes use the attached `Behaviors/NumericInput.Kind`. The `BL/` folder sits inside this project's directory and is excluded with `Compile Remove="BL\**"` (and `AvaloniaXaml Remove`).
 - `BL/BL.csproj` (`net9.0`): data loading, scraping and valuation. It has no UI dependency. Its HTTP code blocks on async calls, so the UI calls it through `Task.Run`, never on the UI thread, where it would deadlock.
 
 ## Data source and local data

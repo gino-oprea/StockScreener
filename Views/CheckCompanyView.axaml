@@ -1,6 +1,7 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:vm="using:StockScreener.ViewModels"
+             xmlns:behaviors="using:StockScreener.Behaviors"
              x:Class="StockScreener.Views.CheckCompanyView"
              x:DataType="vm:CheckCompanyViewModel">
 
@@ -79,7 +80,7 @@
                 <Border Classes="tile">
                     <StackPanel Spacing="2">
                         <TextBlock Classes="caption" Text="Shares outstanding (B)" />
-                        <TextBox Text="{Binding SharesOutstanding}" Width="120" HorizontalAlignment="Left"
+                        <TextBox Text="{Binding SharesOutstanding}" behaviors:NumericInput.Kind="PositiveDecimal" Width="120" HorizontalAlignment="Left"
                                  ToolTip.Tip="Used by Recalculate" />
                     </StackPanel>
                 </Border>
@@ -154,19 +155,19 @@
                     <Grid ColumnDefinitions="*,*" RowDefinitions="Auto,Auto,Auto" ColumnSpacing="12" RowSpacing="8">
                         <StackPanel Classes="field">
                             <TextBlock Classes="caption" Text="Discount rate %" />
-                            <TextBox Text="{Binding DiscountRate}" />
+                            <TextBox Text="{Binding DiscountRate}" behaviors:NumericInput.Kind="PositiveInteger" />
                         </StackPanel>
                         <StackPanel Grid.Column="1" Classes="field">
                             <TextBlock Classes="caption" Text="Growth %" />
-                            <TextBox Text="{Binding Growth}" />
+                            <TextBox Text="{Binding Growth}" behaviors:NumericInput.Kind="Decimal" />
                         </StackPanel>
                         <StackPanel Grid.Row="1" Classes="field">
                             <TextBlock Classes="caption" Text="Free cash flow (B)" />
-                            <TextBox Text="{Binding LastFreeCashFlow}" ToolTip.Tip="Average of the last 3 years" />
+                            <TextBox Text="{Binding LastFreeCashFlow}" behaviors:NumericInput.Kind="Decimal" ToolTip.Tip="Average of the last 3 years" />
                         </StackPanel>
                         <StackPanel Grid.Row="1" Grid.Column="1" Classes="field">
                             <TextBlock Classes="caption" Text="Terminal multiple (× FCF)" />
-                            <TextBox Text="{Binding TerminalMultiple}" />
+                            <TextBox Text="{Binding TerminalMultiple}" behaviors:NumericInput.Kind="PositiveInteger" />
                         </StackPanel>
                         <Button Grid.Row="2" Grid.ColumnSpan="2" Classes="accent" Content="Recalculate intrinsic value"
                                 Command="{Binding RecalculateCommand}"
