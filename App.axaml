@@ -20,7 +20,13 @@
     </Application.Resources>
 
     <Application.Styles>
-        <Fluent2Theme />
+        <!-- Fixed green accent (Search, Recalculate, tab indicator), instead of the Windows accent color -->
+        <Fluent2Theme>
+            <Fluent2Theme.Palettes>
+                <ColorPaletteResources x:Key="Light" Accent="#16A34A" />
+                <ColorPaletteResources x:Key="Dark" Accent="#16A34A" />
+            </Fluent2Theme.Palettes>
+        </Fluent2Theme>
 
         <!-- Layout building blocks -->
         <Style Selector="Border.card">
