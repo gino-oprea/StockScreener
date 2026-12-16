@@ -1,34 +1,22 @@
+using Avalonia;
 using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Threading.Tasks;
-using System.Windows.Forms;
 
-namespace StockScreener
+namespace StockScreener;
+
+sealed class Program
 {
-    static class Program
-    {
-        /// <summary>
-        ///  The main entry point for the application.
-        /// </summary>
-        [STAThread]
-        static void Main()
-        {
-            Application.SetHighDpiMode(HighDpiMode.SystemAware);
-            Application.EnableVisualStyles();
-            Application.SetCompatibleTextRenderingDefault(false);
+    // Don't use Avalonia, third-party APIs or SynchronizationContext-reliant code before AppMain is called.
+    [STAThread]
+    public static void Main(string[] args) => BuildAvaloniaApp()
+        .StartWithClassicDesktopLifetime(args);
 
-            try
-            {
-                _ = BL.AppSettings.Current;
-            }
-            catch (InvalidOperationException ex)
-            {
-                MessageBox.Show(ex.Message, "Stock Screener", MessageBoxButtons.OK, MessageBoxIcon.Error);
-                return;
-            }
-
-            Application.Run(new Form1());
-        }
-    }
+    // Avalonia configuration, also used by the visual designer.
+    public static AppBuilder BuildAvaloniaApp()
+        => AppBuilder.Configure<App>()
+            .UsePlatformDetect()
+#if DEBUG
+            .WithDeveloperTools()
+#endif
+            .WithInterFont()
+            .LogToTrace();
 }

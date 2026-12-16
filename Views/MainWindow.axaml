@@ -1,0 +1,29 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:StockScreener.ViewModels"
+        xmlns:views="using:StockScreener.Views"
+        x:Class="StockScreener.Views.MainWindow"
+        x:DataType="vm:MainWindowViewModel"
+        Icon="/Resources/stoks.ico"
+        Title="{Binding Title}"
+        Width="1600" Height="1000"
+        WindowStartupLocation="CenterScreen">
+
+    <DockPanel Margin="8">
+        <SelectableTextBlock DockPanel.Dock="Bottom"
+                             Text="{Binding ErrorMessage}"
+                             Foreground="Red"
+                             TextWrapping="Wrap"
+                             MaxHeight="120"
+                             Margin="4,6,4,0" />
+
+        <TabControl>
+            <TabItem Header="Check Company">
+                <views:CheckCompanyView DataContext="{Binding CheckCompany}" />
+            </TabItem>
+            <TabItem Header="Search Companies">
+                <views:ScreenerView DataContext="{Binding Screener}" />
+            </TabItem>
+        </TabControl>
+    </DockPanel>
+</Window>

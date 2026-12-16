@@ -1,0 +1,135 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:StockScreener.ViewModels"
+             x:Class="StockScreener.Views.CheckCompanyView"
+             x:DataType="vm:CheckCompanyViewModel">
+
+    <Grid RowDefinitions="Auto,*,Auto" Margin="4,8,4,0">
+
+        <!-- Search and company header -->
+        <Grid Grid.Row="0" ColumnDefinitions="Auto,Auto,Auto,Auto,*,Auto" Margin="0,0,0,8">
+            <TextBlock Classes="label" Text="Company Ticker:" Margin="0,0,8,0" />
+            <TextBox Grid.Column="1" Width="200" Text="{Binding Ticker}" PlaceholderText="e.g. AAPL">
+                <TextBox.KeyBindings>
+                    <KeyBinding Gesture="Enter" Command="{Binding SearchCommand}" />
+                </TextBox.KeyBindings>
+            </TextBox>
+            <Button Grid.Column="2" Content="Search" Width="110" Margin="8,0" Command="{Binding SearchCommand}" />
+            <ProgressBar Grid.Column="3" IsIndeterminate="True" Width="80" VerticalAlignment="Center"
+                         IsVisible="{Binding SearchCommand.IsRunning}" />
+            <TextBlock Grid.Column="4" Text="{Binding CompanyName}" FontSize="18" FontWeight="Bold"
+                       VerticalAlignment="Center" Margin="16,0" TextTrimming="CharacterEllipsis" />
+
+            <Grid Grid.Column="5" ColumnDefinitions="Auto,Auto,Auto,Auto" RowDefinitions="Auto,Auto,Auto"
+                  RowSpacing="4" ColumnSpacing="8">
+                <TextBlock Classes="label" Text="Market Cap (B):" HorizontalAlignment="Right" />
+                <TextBlock Grid.Column="1" Classes="value" Text="{Binding MarketCap}" />
+
+                <TextBlock Grid.Row="1" Classes="label" Text="Current share price:" HorizontalAlignment="Right" />
+                <TextBlock Grid.Row="1" Grid.Column="1" Classes="value" Text="{Binding CurrentPrice}" />
+                <TextBlock Grid.Row="1" Grid.Column="2" Classes="label" Text="Price Currency:" Margin="16,0,0,0" />
+                <TextBlock Grid.Row="1" Grid.Column="3" Classes="value" Text="USD" Foreground="Green" />
+
+                <TextBlock Grid.Row="2" Classes="label" Text="Shares Outstanding (B):" HorizontalAlignment="Right" />
+                <TextBox Grid.Row="2" Grid.Column="1" Grid.ColumnSpan="3" Width="160" HorizontalAlignment="Left"
+                         Text="{Binding SharesOutstanding}" />
+            </Grid>
+        </Grid>
+
+        <!-- Financials: columns are created in code-behind from YearLabels -->
+        <Border Grid.Row="1" BorderBrush="LightGray" BorderThickness="1">
+            <TableView x:Name="FinancialsTable" ItemsSource="{Binding Financials}" />
+        </Border>
+
+        <!-- Averages (left) and intrinsic value (right) -->
+        <Grid Grid.Row="2" ColumnDefinitions="Auto,*,Auto" Margin="0,12,0,0">
+
+            <Grid ColumnDefinitions="Auto,Auto,Auto" RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto"
+                  RowSpacing="4" ColumnSpacing="8">
+                <Grid.Styles>
+                    <Style Selector="TextBox">
+                        <Setter Property="IsReadOnly" Value="True" />
+                    </Style>
+                </Grid.Styles>
+
+                <TextBlock Grid.Row="0" Classes="label" Text="Avg Equity Growth" HorizontalAlignment="Right" />
+                <TextBox Grid.Row="0" Grid.Column="1" Classes="number" Text="{Binding AvgEquityGrowth}" />
+                <TextBlock Grid.Row="0" Grid.Column="2" Classes="label" Text="%" />
+
+                <TextBlock Grid.Row="1" Classes="label" Text="Avg Revenue Growth" HorizontalAlignment="Right" />
+                <TextBox Grid.Row="1" Grid.Column="1" Classes="number" Text="{Binding AvgRevenueGrowth}" />
+                <TextBlock Grid.Row="1" Grid.Column="2" Classes="label" Text="%" />
+
+                <TextBlock Grid.Row="2" Classes="label" Text="Avg EPS Growth" HorizontalAlignment="Right" />
+                <TextBox Grid.Row="2" Grid.Column="1" Classes="number" Text="{Binding AvgEPSGrowth}" />
+                <TextBlock Grid.Row="2" Grid.Column="2" Classes="label" Text="%" />
+
+                <TextBlock Grid.Row="3" Classes="label" Text="Avg FCF per Share Growth" HorizontalAlignment="Right" />
+                <TextBox Grid.Row="3" Grid.Column="1" Classes="number" Text="{Binding AvgFcfPerShareGrowth}" />
+                <TextBlock Grid.Row="3" Grid.Column="2" Classes="label" Text="%" />
+
+                <TextBlock Grid.Row="4" Classes="label" Text="Avg Net Income Growth" HorizontalAlignment="Right" />
+                <TextBox Grid.Row="4" Grid.Column="1" Classes="number" Text="{Binding AvgNetIncomeGrowth}" />
+                <TextBlock Grid.Row="4" Grid.Column="2" Classes="label" Text="%" />
+
+                <TextBlock Grid.Row="5" Classes="label" Text="Avg Operating Margin Growth" HorizontalAlignment="Right" />
+                <TextBox Grid.Row="5" Grid.Column="1" Classes="number" Text="{Binding AvgOperatingMarginGrowth}" />
+                <TextBlock Grid.Row="5" Grid.Column="2" Classes="label" Text="%" />
+
+                <TextBlock Grid.Row="6" Classes="label" Text="Avg Free Cash Flow Growth" HorizontalAlignment="Right" />
+                <TextBox Grid.Row="6" Grid.Column="1" Classes="number" Text="{Binding AvgFreeCashFlowGrowth}" />
+                <TextBlock Grid.Row="6" Grid.Column="2" Classes="label" Text="%" />
+
+                <TextBlock Grid.Row="7" Classes="label" Text="Avg ROIC" HorizontalAlignment="Right" />
+                <TextBox Grid.Row="7" Grid.Column="1" Classes="number" Text="{Binding AvgROIC}" />
+                <TextBlock Grid.Row="7" Grid.Column="2" Classes="label" Text="%" />
+            </Grid>
+
+            <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" Margin="32,0"
+                        VerticalAlignment="Top">
+                <TextBlock Classes="label" Text="Financial Data Currency:" FontWeight="Bold" />
+                <TextBlock Classes="value" Text="{Binding FinancialDataCurrency}" Foreground="Green" />
+            </StackPanel>
+
+            <StackPanel Grid.Column="2" Width="680" Spacing="8">
+                <TextBlock Text="Intrinsic Value" FontSize="22" FontWeight="Bold" />
+
+                <Border BorderBrush="LightGray" BorderThickness="1" Height="72">
+                    <TableView ItemsSource="{Binding IntrinsicValues}">
+                        <TableView.Columns>
+                            <TableViewColumn Header="Intrinsic Value" Binding="{Binding IntrinsicValue}" />
+                            <TableViewColumn Header="Intrinsic Value (-30%)" Binding="{Binding Discounted30}" />
+                            <TableViewColumn Header="Intrinsic Value (-50%)" Binding="{Binding Discounted50}" />
+                        </TableView.Columns>
+                    </TableView>
+                </Border>
+
+                <Grid ColumnDefinitions="Auto,Auto,Auto,*" RowDefinitions="Auto,Auto,Auto,Auto"
+                      RowSpacing="4" ColumnSpacing="8">
+                    <TextBlock Grid.Row="0" Classes="label" Text="Discount Interest Rate" HorizontalAlignment="Right" />
+                    <TextBox Grid.Row="0" Grid.Column="1" Classes="number" Text="{Binding DiscountRate}" />
+                    <TextBlock Grid.Row="0" Grid.Column="2" Classes="label" Text="%" />
+
+                    <TextBlock Grid.Row="1" Classes="label" Text="Growth" HorizontalAlignment="Right" />
+                    <TextBox Grid.Row="1" Grid.Column="1" Classes="number" Text="{Binding Growth}" />
+                    <TextBlock Grid.Row="1" Grid.Column="2" Classes="label" Text="%" />
+
+                    <TextBlock Grid.Row="2" Classes="label" Text="Avg Free Cash Flow (B)" HorizontalAlignment="Right" />
+                    <TextBox Grid.Row="2" Grid.Column="1" Classes="number" Text="{Binding LastFreeCashFlow}" />
+                    <TextBlock Grid.Row="2" Grid.Column="2" Classes="label" Text="last 3 years average" />
+
+                    <TextBlock Grid.Row="3" Classes="label" Text="Terminal Multiple" HorizontalAlignment="Right" />
+                    <TextBox Grid.Row="3" Grid.Column="1" Classes="number" Text="{Binding TerminalMultiple}" />
+
+                    <Button Grid.Row="0" Grid.RowSpan="2" Grid.Column="3"
+                            Content="Recalculate Intrinsic Value"
+                            Command="{Binding RecalculateCommand}"
+                            Background="GreenYellow" FontWeight="Bold"
+                            HorizontalAlignment="Stretch" VerticalAlignment="Stretch"
+                            HorizontalContentAlignment="Center" VerticalContentAlignment="Center"
+                            Margin="16,0,0,0" />
+                </Grid>
+            </StackPanel>
+        </Grid>
+    </Grid>
+</UserControl>
