@@ -173,18 +173,18 @@ public partial class CheckCompanyViewModel : ViewModelBase
 
         AddRow("Revenue", f.Revenue, labels);
         AddRow("Equity", f.Equity, labels);
+        AddRow("Net Income", f.NetIncome, labels);
+        AddRow("Free Cash Flow", f.FreeCashFlow, labels);
         AddRow("EPS", f.EPS, labels);
         AddRow("FCF per Share", f.FCFperShare, labels);
-        AddRow("Net Income", f.NetIncome, labels);
-        AddRow("Operating Margin %", f.OperatingMargin, labels);
-        AddRow("ROIC %", f.ROIC, labels);
-        AddRow("Retained earnings", f.RetainedEarnings, labels);
-        AddRow("Free Cash Flow", f.FreeCashFlow, labels);
         AddRow("Capital Expenditures", f.CapitalExpenditures, labels);
-        AddRow("Short Term Debt", f.ShortTermDebt, labels);
-        AddRow("Long Term Debt", f.LongTermDebt, labels);
         AddRow("Cash and Equivalents", f.Cash, labels);
         AddRow("Shares Outstanding", f.Shares, labels);
+        AddRow("Retained earnings", f.RetainedEarnings, labels);
+        AddRow("Short Term Debt", f.ShortTermDebt, labels);
+        AddRow("Long Term Debt", f.LongTermDebt, labels);
+        AddRow("Operating Margin %", f.OperatingMargin, labels);
+        AddRow("ROIC %", f.ROIC, labels);
 
         YearLabels = labels;
     }
