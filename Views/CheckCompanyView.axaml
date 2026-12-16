@@ -27,6 +27,14 @@
             <Setter Property="TextAlignment" Value="Right" />
             <Setter Property="HorizontalAlignment" Value="Stretch" />
         </Style>
+        <!-- Price below intrinsic value: green; above: red -->
+        <Style Selector="TextBlock.priceVsValue">
+            <Setter Property="Foreground" Value="{StaticResource PositiveText}" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+        </Style>
+        <Style Selector="TextBlock.priceVsValue.above">
+            <Setter Property="Foreground" Value="{StaticResource NegativeText}" />
+        </Style>
     </UserControl.Styles>
 
     <Grid RowDefinitions="Auto,*,Auto" RowSpacing="12">
@@ -171,7 +179,7 @@
                 <StackPanel>
                     <TextBlock Classes="section" Text="Intrinsic value per share" />
                     <TextBlock Text="{Binding IntrinsicValue}" FontSize="32" FontWeight="SemiBold" />
-                    <TextBlock Classes="caption" Text="{Binding PriceVsValue}" TextWrapping="Wrap" Margin="0,0,0,10" />
+                    <TextBlock Classes="caption priceVsValue" Classes.above="{Binding IsPriceAboveValue}" Text="{Binding PriceVsValue}" TextWrapping="Wrap" Margin="0,0,0,10" />
                     <Grid ColumnDefinitions="*,*" ColumnSpacing="12">
                         <StackPanel Spacing="2">
                             <TextBlock Classes="caption" Text="30% margin of safety" />

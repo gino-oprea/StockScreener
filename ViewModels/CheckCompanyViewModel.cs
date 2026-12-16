@@ -59,6 +59,9 @@ public partial class CheckCompanyViewModel : ViewModelBase
     /// <summary>How the current price compares with the intrinsic value, e.g. "Price is 25% below intrinsic value".</summary>
     [ObservableProperty] private string priceVsValue = "";
 
+    /// <summary>True when the price is above the intrinsic value: the comparison text is then red, otherwise green.</summary>
+    [ObservableProperty] private bool isPriceAboveValue;
+
     [ObservableProperty] [NotifyCanExecuteChangedFor(nameof(RecalculateCommand))] private bool hasCompany;
 
     private bool CanSearch() => !string.IsNullOrWhiteSpace(Ticker);
@@ -156,6 +159,7 @@ public partial class CheckCompanyViewModel : ViewModelBase
             return;
         }
         var delta = (price.Value / value.Value - 1) * 100;
+        IsPriceAboveValue = delta > 0;
         PriceVsValue = $"Price {price.Value:0.00} is {Math.Abs(delta):0}% {(delta >= 0 ? "above" : "below")} the intrinsic value";
     }
 
