@@ -103,6 +103,16 @@
         <Style Selector="TableViewRow:nth-child(2n)">
             <Setter Property="Background" Value="{StaticResource AlternateRow}" />
         </Style>
+        <!-- Clicked row stays highlighted; hover is a lighter tint. Set on the theme's RootBorder, which draws the row's state over its background. -->
+        <Style Selector="TableViewRow:pointerover /template/ Border#RootBorder">
+            <Setter Property="Background" Value="#F0FDF4" />
+        </Style>
+        <Style Selector="TableViewRow:selected /template/ Border#RootBorder">
+            <Setter Property="Background" Value="#BBF7D0" />
+        </Style>
+        <Style Selector="TableViewRow:selected:pointerover /template/ Border#RootBorder">
+            <Setter Property="Background" Value="#A7F3C0" />
+        </Style>
         <Style Selector="TableViewCell">
             <Setter Property="Padding" Value="10,0" />
             <Setter Property="VerticalContentAlignment" Value="Center" />

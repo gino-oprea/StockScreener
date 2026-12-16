@@ -105,7 +105,7 @@
                         <Setter Property="BorderThickness" Value="0,0,1,0" />
                     </Style>
                     <Style Selector="TableViewRow">
-                        <Setter Property="MinHeight" Value="28" />
+                        <Setter Property="MinHeight" Value="26" />
                     </Style>
                 </TableView.Styles>
             </TableView>
