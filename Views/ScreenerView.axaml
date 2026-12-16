@@ -4,75 +4,102 @@
              x:Class="StockScreener.Views.ScreenerView"
              x:DataType="vm:ScreenerViewModel">
 
-    <Grid RowDefinitions="Auto,*" Margin="4,8,4,0">
+    <UserControl.Styles>
+        <!-- Filter fields: caption above the input -->
+        <Style Selector="StackPanel.field">
+            <Setter Property="Spacing" Value="4" />
+        </Style>
+        <Style Selector="StackPanel.field > TextBox">
+            <Setter Property="Width" Value="110" />
+            <Setter Property="TextAlignment" Value="Right" />
+        </Style>
+        <Style Selector="TableViewCell TextBlock">
+            <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+        </Style>
+    </UserControl.Styles>
 
-        <!-- Filters, start/stop and progress -->
-        <StackPanel Grid.Row="0" Orientation="Horizontal" Spacing="24" Margin="0,0,0,8">
-            <Grid ColumnDefinitions="Auto,Auto,Auto,Auto,Auto,Auto" RowDefinitions="Auto,Auto"
-                  RowSpacing="6" ColumnSpacing="8">
-                <Grid.Styles>
-                    <Style Selector="TextBox">
-                        <Setter Property="Width" Value="60" />
-                        <Setter Property="HorizontalContentAlignment" Value="Right" />
-                    </Style>
-                </Grid.Styles>
+    <Grid RowDefinitions="Auto,Auto,*" RowSpacing="12">
 
-                <TextBlock Classes="label" Text="Min avg equity growth(%):" HorizontalAlignment="Right" />
-                <TextBox Grid.Column="1" Text="{Binding MinAvgEqGrowth}" />
-                <TextBlock Grid.Column="2" Classes="label" Text="Min avg EPS growth(%):" HorizontalAlignment="Right" Margin="12,0,0,0" />
-                <TextBox Grid.Column="3" Text="{Binding MinAvgEPSGrowth}" />
-                <TextBlock Grid.Column="4" Classes="label" Text="Rate of return(%):" HorizontalAlignment="Right" Margin="12,0,0,0" />
-                <StackPanel Grid.Column="5" Orientation="Horizontal" Spacing="8">
-                    <TextBox Text="{Binding RateOfReturn}" />
-                    <ComboBox Width="170" ItemsSource="{Binding PriceFilters}" SelectedItem="{Binding SelectedPriceFilter}">
-                        <ComboBox.ItemTemplate>
-                            <DataTemplate x:DataType="vm:PriceFilterOption">
-                                <TextBlock Text="{Binding Name}" />
-                            </DataTemplate>
-                        </ComboBox.ItemTemplate>
-                    </ComboBox>
+        <!-- Filters and start/stop -->
+        <Border Grid.Row="0" Classes="card">
+            <Grid ColumnDefinitions="Auto,*,Auto">
+                <StackPanel Orientation="Horizontal" Spacing="14">
+                    <StackPanel Classes="field">
+                        <TextBlock Classes="caption" Text="Min equity growth %" />
+                        <TextBox Text="{Binding MinAvgEqGrowth}" />
+                    </StackPanel>
+                    <StackPanel Classes="field">
+                        <TextBlock Classes="caption" Text="Min revenue growth %" />
+                        <TextBox Text="{Binding MinAvgRevenueGrowth}" />
+                    </StackPanel>
+                    <StackPanel Classes="field">
+                        <TextBlock Classes="caption" Text="Min EPS growth %" />
+                        <TextBox Text="{Binding MinAvgEPSGrowth}" />
+                    </StackPanel>
+                    <StackPanel Classes="field">
+                        <TextBlock Classes="caption" Text="Min FCF growth %" />
+                        <TextBox Text="{Binding MinAvgFcfGrowth}" />
+                    </StackPanel>
+                    <StackPanel Classes="field">
+                        <TextBlock Classes="caption" Text="Min avg ROIC %" />
+                        <TextBox Text="{Binding MinAvgROIC}" />
+                    </StackPanel>
+
+                    <Rectangle Width="1" Fill="{StaticResource CardBorder}" Margin="4,0" />
+
+                    <StackPanel Classes="field">
+                        <TextBlock Classes="caption" Text="Rate of return %" />
+                        <TextBox Text="{Binding RateOfReturn}" />
+                    </StackPanel>
+                    <StackPanel Classes="field">
+                        <TextBlock Classes="caption" Text="Price at most" />
+                        <ComboBox Width="170" ItemsSource="{Binding PriceFilters}" SelectedItem="{Binding SelectedPriceFilter}">
+                            <ComboBox.ItemTemplate>
+                                <DataTemplate x:DataType="vm:PriceFilterOption">
+                                    <TextBlock Text="{Binding Name}" />
+                                </DataTemplate>
+                            </ComboBox.ItemTemplate>
+                        </ComboBox>
+                    </StackPanel>
                 </StackPanel>
 
-                <TextBlock Grid.Row="1" Classes="label" Text="Min avg revenue growth(%):" HorizontalAlignment="Right" />
-                <TextBox Grid.Row="1" Grid.Column="1" Text="{Binding MinAvgRevenueGrowth}" />
-                <TextBlock Grid.Row="1" Grid.Column="2" Classes="label" Text="Min avg FCF growth(%):" HorizontalAlignment="Right" Margin="12,0,0,0" />
-                <TextBox Grid.Row="1" Grid.Column="3" Text="{Binding MinAvgFcfGrowth}" />
-                <TextBlock Grid.Row="1" Grid.Column="4" Classes="label" Text="Min avg ROIC(%):" HorizontalAlignment="Right" Margin="12,0,0,0" />
-                <TextBox Grid.Row="1" Grid.Column="5" HorizontalAlignment="Left" Text="{Binding MinAvgROIC}" />
+                <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="8" VerticalAlignment="Bottom">
+                    <Button Classes="go" Content="Start" Width="110" HorizontalContentAlignment="Center"
+                            Command="{Binding StartCommand}" />
+                    <Button Classes="stop" Content="Stop" Width="110" HorizontalContentAlignment="Center"
+                            Command="{Binding StopCommand}" />
+                </StackPanel>
             </Grid>
+        </Border>
 
-            <Button Content="Start" Command="{Binding StartCommand}"
-                    Width="150" VerticalAlignment="Stretch"
-                    HorizontalContentAlignment="Center" VerticalContentAlignment="Center"
-                    Background="LawnGreen" FontWeight="Bold" FontSize="15" />
-            <Button Content="Stop" Command="{Binding StopCommand}"
-                    Width="150" VerticalAlignment="Stretch"
-                    HorizontalContentAlignment="Center" VerticalContentAlignment="Center"
-                    Background="Red" Foreground="White" FontWeight="Bold" FontSize="15" />
-
-            <StackPanel VerticalAlignment="Center" Spacing="6" IsVisible="{Binding IsRunning}">
-                <StackPanel Orientation="Horizontal" Spacing="8">
-                    <ProgressBar IsIndeterminate="True" Width="80" VerticalAlignment="Center" />
-                    <TextBlock Classes="value" Text="{Binding CurrentTicker}" />
-                </StackPanel>
-                <TextBlock Classes="value" Text="{Binding Progress}" />
+        <!-- Status -->
+        <Grid Grid.Row="1" ColumnDefinitions="Auto,*,Auto" MinHeight="20">
+            <StackPanel Orientation="Horizontal" Spacing="10" IsVisible="{Binding IsRunning}">
+                <ProgressBar IsIndeterminate="True" Width="80" VerticalAlignment="Center" />
+                <TextBlock Classes="label">
+                    <Run Text="Checking" />
+                    <Run Text="{Binding CurrentTicker}" FontWeight="SemiBold" />
+                    <Run Text="·" />
+                    <Run Text="{Binding Progress}" />
+                </TextBlock>
             </StackPanel>
-        </StackPanel>
+            <TextBlock Grid.Column="2" Classes="label value" Text="{Binding MatchesSummary}" />
+        </Grid>
 
         <!-- Results -->
-        <Border Grid.Row="1" BorderBrush="LightGray" BorderThickness="1">
+        <Border Grid.Row="2" Classes="card" Padding="0" ClipToBounds="True">
             <TableView x:Name="CompaniesTable" ItemsSource="{Binding Companies}">
                 <TableView.Columns>
-                    <TableViewColumn Header="Ticker" Binding="{Binding Ticker}" Width="0.6*" />
-                    <TableViewColumn Header="Name" Binding="{Binding Name}" Width="2*" />
+                    <TableViewColumn Header="Ticker" Binding="{Binding Ticker}" Width="90" />
+                    <TableViewColumn Header="Name" Binding="{Binding Name}" Width="1.6*" MinWidth="160" />
                     <TableViewColumn Header="P/E" Binding="{Binding PE}" HorizontalContentAlignment="Right" />
                     <TableViewColumn Header="Price" Binding="{Binding Price}" HorizontalContentAlignment="Right" />
-                    <TableViewColumn Header="Intrinsic Value" Binding="{Binding IntrinsicValue}" HorizontalContentAlignment="Right" />
-                    <TableViewColumn Header="Intrinsic Value (-50%)" Binding="{Binding IntrinsicValue50}" HorizontalContentAlignment="Right" />
-                    <TableViewColumn Header="Price-Value Delta %" Binding="{Binding PriceValueDelta}" HorizontalContentAlignment="Right" />
-                    <TableViewColumn Header="ROIC %" Binding="{Binding ROIC}" HorizontalContentAlignment="Right" />
+                    <TableViewColumn Header="Intrinsic value" MinWidth="120" Binding="{Binding IntrinsicValue}" HorizontalContentAlignment="Right" />
+                    <TableViewColumn Header="Value −50%" Binding="{Binding IntrinsicValue50}" HorizontalContentAlignment="Right" />
+                    <TableViewColumn Header="Price vs value %" MinWidth="135" Binding="{Binding PriceValueDelta}" HorizontalContentAlignment="Right" />
+                    <TableViewColumn Header="Avg ROIC %" Binding="{Binding ROIC}" HorizontalContentAlignment="Right" />
                     <TableViewColumn Header="Growth %" Binding="{Binding Growth}" HorizontalContentAlignment="Right" />
-                    <TableViewColumn Header="Terminal Multiple FCF" Binding="{Binding TerminalMultiple}" HorizontalContentAlignment="Right" />
+                    <TableViewColumn Header="Terminal P/FCF" MinWidth="125" Binding="{Binding TerminalMultiple}" HorizontalContentAlignment="Right" />
                 </TableView.Columns>
             </TableView>
         </Border>

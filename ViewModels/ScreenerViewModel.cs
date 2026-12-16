@@ -62,6 +62,7 @@ public partial class ScreenerViewModel : ViewModelBase
 
     [ObservableProperty] private string currentTicker = "";
     [ObservableProperty] private string progress = "";
+    [ObservableProperty] private string matchesSummary = "";
 
     [ObservableProperty]
     [NotifyCanExecuteChangedFor(nameof(StartCommand), nameof(StopCommand))]
@@ -82,6 +83,7 @@ public partial class ScreenerViewModel : ViewModelBase
         CurrentTicker = "";
         Progress = "";
         Companies.Clear();
+        MatchesSummary = "";
 
         var filter = GetFilter();
         if (filter == null)
@@ -152,6 +154,7 @@ public partial class ScreenerViewModel : ViewModelBase
         Companies.Clear();
         foreach (var c in companies)
             Companies.Add(ToRow(c));
+        MatchesSummary = companies.Count == 1 ? "1 match" : $"{companies.Count} matches";
         CompaniesRefreshed?.Invoke(this, EventArgs.Empty);
     }
 

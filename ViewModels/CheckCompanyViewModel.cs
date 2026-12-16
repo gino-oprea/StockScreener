@@ -10,11 +10,12 @@ using CommunityToolkit.Mvvm.Input;
 
 namespace StockScreener.ViewModels;
 
-/// <summary>One row of the financials table: the item name and one formatted cell per year label.</summary>
-public record FinancialRow(string Item, string[] Cells);
+/// <summary>One cell of the financials table: the value, and its growth over the previous year if there is one.</summary>
+public record FinancialCell(string Value, string Growth, bool IsNegativeGrowth);
 
-/// <summary>The intrinsic value and its 30% and 50% margin-of-safety values, formatted.</summary>
-public record IntrinsicValueRow(string IntrinsicValue, string Discounted30, string Discounted50);
+/// <summary>One row of the financials table: the item name and one cell per year label (null when the year is missing).</summary>
+public record FinancialRow(string Item, FinancialCell?[] Cells);
+
 
 public partial class CheckCompanyViewModel : ViewModelBase
 {
@@ -51,7 +52,12 @@ public partial class CheckCompanyViewModel : ViewModelBase
     [ObservableProperty] private IReadOnlyList<string> yearLabels = Array.Empty<string>();
 
     public ObservableCollection<FinancialRow> Financials { get; } = new();
-    public ObservableCollection<IntrinsicValueRow> IntrinsicValues { get; } = new();
+    [ObservableProperty] private string intrinsicValue = "";
+    [ObservableProperty] private string intrinsicValue30 = "";
+    [ObservableProperty] private string intrinsicValue50 = "";
+
+    /// <summary>How the current price compares with the intrinsic value, e.g. "Price is 25% below intrinsic value".</summary>
+    [ObservableProperty] private string priceVsValue = "";
 
     [ObservableProperty] [NotifyCanExecuteChangedFor(nameof(RecalculateCommand))] private bool hasCompany;
 
@@ -139,8 +145,18 @@ public partial class CheckCompanyViewModel : ViewModelBase
 
     private void SetIntrinsicValues(decimal? value, decimal? discounted30, decimal? discounted50)
     {
-        IntrinsicValues.Clear();
-        IntrinsicValues.Add(new IntrinsicValueRow(Format(value), Format(discounted30), Format(discounted50)));
+        IntrinsicValue = Format(value);
+        IntrinsicValue30 = Format(discounted30);
+        IntrinsicValue50 = Format(discounted50);
+
+        var price = company?.CurrentPrice;
+        if (price == null || value == null || value <= 0)
+        {
+            PriceVsValue = "";
+            return;
+        }
+        var delta = (price.Value / value.Value - 1) * 100;
+        PriceVsValue = $"Price {price.Value:0.00} is {Math.Abs(delta):0}% {(delta >= 0 ? "above" : "below")} the intrinsic value";
     }
 
     private void FillFinancials(Company c)
@@ -179,16 +195,24 @@ public partial class CheckCompanyViewModel : ViewModelBase
         if (values == null || values.Count == 0)
             return;
 
-        var cells = new string[labels.Count];
+        var cells = new FinancialCell?[labels.Count];
         foreach (var v in values)
         {
             int i = labels.IndexOf(v.Label);
             if (i >= 0)
-                cells[i] = Format(v.Value) + (v.Growth != null ? "   (" + Format(v.Growth, "0.0") + "%)" : "");
+                cells[i] = new FinancialCell(Format(v.Value), FormatGrowth(v.Growth), v.Growth < 0);
         }
         Financials.Add(new FinancialRow(item, cells));
     }
 
     private static string Format(decimal? value, string format = "0.00") =>
         string.Format("{0:" + format + "}", value);
+
+    /// <summary>"+15.9%" / "-2.0%"; whole percents from 100% up, so outliers like -8850% still fit the cell.</summary>
+    private static string FormatGrowth(decimal? growth) => growth switch
+    {
+        null => "",
+        _ when Math.Abs(growth.Value) >= 100 => string.Format("{0:+0;-0;0}%", growth),
+        _ => string.Format("{0:+0.0;-0.0;0.0}%", growth),
+    };
 }

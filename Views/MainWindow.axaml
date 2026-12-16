@@ -7,17 +7,22 @@
         Icon="/Resources/stoks.ico"
         Title="{Binding Title}"
         Width="1600" Height="1000"
+        MinWidth="1200" MinHeight="760"
+        Background="{StaticResource PageBackground}"
         WindowStartupLocation="CenterScreen">
 
-    <DockPanel Margin="8">
-        <SelectableTextBlock DockPanel.Dock="Bottom"
-                             Text="{Binding ErrorMessage}"
-                             Foreground="Red"
-                             TextWrapping="Wrap"
-                             MaxHeight="120"
-                             Margin="4,6,4,0" />
+    <DockPanel Margin="16,8,16,16">
+        <Border DockPanel.Dock="Bottom"
+                IsVisible="{Binding ErrorMessage, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"
+                Background="#FEF2F2" BorderBrush="#FCA5A5" BorderThickness="1" CornerRadius="6"
+                Padding="12,8" Margin="0,12,0,0">
+            <ScrollViewer MaxHeight="110">
+                <SelectableTextBlock Text="{Binding ErrorMessage}" Foreground="{StaticResource NegativeText}"
+                                     TextWrapping="Wrap" />
+            </ScrollViewer>
+        </Border>
 
-        <TabControl>
+        <TabControl Padding="0,12,0,0">
             <TabItem Header="Check Company">
                 <views:CheckCompanyView DataContext="{Binding CheckCompany}" />
             </TabItem>
