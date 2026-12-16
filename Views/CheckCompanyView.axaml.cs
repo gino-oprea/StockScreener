@@ -53,7 +53,7 @@ public partial class CheckCompanyView : UserControl
         {
             Header = "Item",
             Binding = new ReflectionBinding(nameof(FinancialRow.Item)),
-            Width = new GridLength(150),
+            Width = new GridLength(152),
         });
 
         for (int i = 0; i < viewModel.YearLabels.Count; i++)
@@ -63,7 +63,7 @@ public partial class CheckCompanyView : UserControl
                 Header = viewModel.YearLabels[i],
                 CellTemplate = YearCellTemplate(i),
                 HorizontalContentAlignment = HorizontalAlignment.Right,
-                MinWidth = 98,
+                MinWidth = 90,
             });
         }
     }
@@ -79,7 +79,7 @@ public partial class CheckCompanyView : UserControl
         var value = new TextBlock { VerticalAlignment = VerticalAlignment.Center };
         value.Bind(TextBlock.TextProperty, new ReflectionBinding($"{cell}.{nameof(FinancialCell.Value)}"));
 
-        var growth = new TextBlock { MinWidth = 42, TextAlignment = TextAlignment.Right };
+        var growth = new TextBlock { MinWidth = 36, TextAlignment = TextAlignment.Right };
         growth.Classes.Add("growth");
         growth.Bind(TextBlock.TextProperty, new ReflectionBinding($"{cell}.{nameof(FinancialCell.Growth)}"));
         growth.Bind(TextBlock.ForegroundProperty, new ReflectionBinding($"{cell}.{nameof(FinancialCell.IsNegativeGrowth)}") { Converter = GrowthBrush });

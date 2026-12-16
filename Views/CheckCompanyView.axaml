@@ -11,33 +11,51 @@
             <Setter Property="BorderBrush" Value="{StaticResource CardBorder}" />
             <Setter Property="BorderThickness" Value="1" />
             <Setter Property="CornerRadius" Value="6" />
-            <Setter Property="Padding" Value="14,8" />
-            <Setter Property="MinWidth" Value="150" />
+            <Setter Property="Padding" Value="12,6" />
+            <Setter Property="MinWidth" Value="130" />
         </Style>
-        <!-- Rows of the averages and valuation cards -->
+        <!-- Rows of the averages card -->
         <Style Selector="Grid.form">
             <Setter Property="RowSpacing" Value="8" />
             <Setter Property="ColumnSpacing" Value="10" />
         </Style>
+        <!-- Valuation inputs: caption above the box -->
+        <Style Selector="StackPanel.field">
+            <Setter Property="Spacing" Value="3" />
+        </Style>
+        <Style Selector="StackPanel.field > TextBox">
+            <Setter Property="TextAlignment" Value="Right" />
+            <Setter Property="HorizontalAlignment" Value="Stretch" />
+        </Style>
     </UserControl.Styles>
 
-    <Grid RowDefinitions="Auto,Auto,*,Auto" RowSpacing="12">
+    <Grid RowDefinitions="Auto,*,Auto" RowSpacing="12">
 
-        <!-- Search (left) and key figures (right) -->
-        <Grid Grid.Row="0" ColumnDefinitions="Auto,*,Auto">
+        <!-- Search, company title and key figures -->
+        <Grid Grid.Row="0" ColumnDefinitions="Auto,*,Auto" ColumnSpacing="20">
             <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
-                <TextBox Width="200" Text="{Binding Ticker}" PlaceholderText="Ticker, e.g. AAPL">
+                <TextBox Width="170" Text="{Binding Ticker}" PlaceholderText="Ticker, e.g. AAPL">
                     <TextBox.KeyBindings>
                         <KeyBinding Gesture="Enter" Command="{Binding SearchCommand}" />
                     </TextBox.KeyBindings>
                 </TextBox>
-                <Button Classes="accent" Content="Search" MinWidth="96"
+                <Button Classes="accent" Content="Search" MinWidth="90"
                         HorizontalContentAlignment="Center" Command="{Binding SearchCommand}" />
-                <ProgressBar IsIndeterminate="True" Width="80" VerticalAlignment="Center"
+                <ProgressBar IsIndeterminate="True" Width="60" VerticalAlignment="Center"
                              IsVisible="{Binding SearchCommand.IsRunning}" />
             </StackPanel>
 
-            <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="10" IsVisible="{Binding HasCompany}">
+            <StackPanel Grid.Column="1" VerticalAlignment="Center" IsVisible="{Binding HasCompany}">
+                <TextBlock Text="{Binding CompanyName}" FontSize="22" FontWeight="SemiBold"
+                           TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding CompanyName}" />
+                <TextBlock Classes="caption" TextTrimming="CharacterEllipsis">
+                    <Run Text="Financial data in" />
+                    <Run Text="{Binding FinancialDataCurrency}" FontWeight="SemiBold" />
+                    <Run Text="· amounts and shares in billions" />
+                </TextBlock>
+            </StackPanel>
+
+            <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="8" IsVisible="{Binding HasCompany}">
                 <Border Classes="tile">
                     <StackPanel Spacing="2">
                         <TextBlock Classes="caption" Text="Share price (USD)" />
@@ -53,50 +71,51 @@
                 <Border Classes="tile">
                     <StackPanel Spacing="2">
                         <TextBlock Classes="caption" Text="Shares outstanding (B)" />
-                        <TextBox Text="{Binding SharesOutstanding}" Width="130" HorizontalAlignment="Left"
+                        <TextBox Text="{Binding SharesOutstanding}" Width="120" HorizontalAlignment="Left"
                                  ToolTip.Tip="Used by Recalculate" />
                     </StackPanel>
                 </Border>
             </StackPanel>
         </Grid>
 
-        <!-- Company title -->
-        <StackPanel Grid.Row="1" Orientation="Horizontal" Spacing="14" IsVisible="{Binding HasCompany}">
-            <TextBlock Text="{Binding CompanyName}" FontSize="24" FontWeight="SemiBold" VerticalAlignment="Bottom" />
-            <TextBlock Classes="caption" VerticalAlignment="Bottom" Margin="0,0,0,4">
-                <Run Text="Financial data in" />
-                <Run Text="{Binding FinancialDataCurrency}" FontWeight="SemiBold" />
-                <Run Text="· amounts and shares in billions" />
-            </TextBlock>
-        </StackPanel>
-
         <!-- Before the first search -->
-        <TextBlock Grid.Row="2" IsVisible="{Binding !HasCompany}"
+        <TextBlock Grid.Row="1" IsVisible="{Binding !HasCompany}"
                    Classes="caption" FontSize="15"
                    HorizontalAlignment="Center" VerticalAlignment="Center"
                    Text="Enter a ticker and press Search to value a company." />
 
         <!-- Financials: year columns are created in code-behind from YearLabels -->
-        <Border Grid.Row="2" Classes="card" Padding="0" ClipToBounds="True" IsVisible="{Binding HasCompany}">
+        <Border Grid.Row="1" Classes="card" Padding="0" ClipToBounds="True" IsVisible="{Binding HasCompany}">
             <TableView x:Name="FinancialsTable" ItemsSource="{Binding Financials}">
                 <TableView.Styles>
                     <Style Selector="TableViewCell, TableViewColumnHeader">
-                        <Setter Property="Padding" Value="8,0" />
+                        <Setter Property="Padding" Value="6,0,7,0" />
+                    </Style>
+                    <!-- Vertical grid lines between columns -->
+                    <Style Selector="TableViewCell">
+                        <Setter Property="BorderBrush" Value="{StaticResource CardBorder}" />
+                        <Setter Property="BorderThickness" Value="0,0,1,0" />
+                    </Style>
+                    <Style Selector="TableViewRow">
+                        <Setter Property="MinHeight" Value="28" />
                     </Style>
                 </TableView.Styles>
             </TableView>
         </Border>
 
         <!-- Averages, valuation inputs, intrinsic value -->
-        <Grid Grid.Row="3" ColumnDefinitions="*,*,*" ColumnSpacing="12" IsVisible="{Binding HasCompany}">
+        <Grid Grid.Row="2" ColumnDefinitions="*,*,*" ColumnSpacing="12" IsVisible="{Binding HasCompany}">
 
             <Border Classes="card">
                 <StackPanel>
                     <TextBlock Classes="section" Text="Average growth" />
-                    <Grid Classes="form" RowSpacing="14" ColumnDefinitions="*,Auto,28,*,Auto" RowDefinitions="Auto,Auto,Auto,Auto">
+                    <Grid Classes="form" ColumnDefinitions="*,Auto,20,*,Auto" RowDefinitions="Auto,Auto,Auto,Auto">
                         <Grid.Styles>
                             <Style Selector="TextBlock.value">
                                 <Setter Property="HorizontalAlignment" Value="Right" />
+                            </Style>
+                            <Style Selector="TextBlock.label">
+                                <Setter Property="TextTrimming" Value="CharacterEllipsis" />
                             </Style>
                         </Grid.Styles>
 
@@ -106,64 +125,60 @@
                         <TextBlock Grid.Row="1" Grid.Column="1" Classes="value" Text="{Binding AvgRevenueGrowth, StringFormat='{}{0}%'}" />
                         <TextBlock Grid.Row="2" Grid.Column="0" Classes="label" Text="EPS" />
                         <TextBlock Grid.Row="2" Grid.Column="1" Classes="value" Text="{Binding AvgEPSGrowth, StringFormat='{}{0}%'}" />
-                        <TextBlock Grid.Row="3" Grid.Column="0" Classes="label" Text="FCF per share" />
+                        <TextBlock Grid.Row="3" Grid.Column="0" Classes="label" Text="FCF/share" />
                         <TextBlock Grid.Row="3" Grid.Column="1" Classes="value" Text="{Binding AvgFcfPerShareGrowth, StringFormat='{}{0}%'}" />
 
                         <TextBlock Grid.Row="0" Grid.Column="3" Classes="label" Text="Net income" />
                         <TextBlock Grid.Row="0" Grid.Column="4" Classes="value" Text="{Binding AvgNetIncomeGrowth, StringFormat='{}{0}%'}" />
-                        <TextBlock Grid.Row="1" Grid.Column="3" Classes="label" Text="Free cash flow" />
+                        <TextBlock Grid.Row="1" Grid.Column="3" Classes="label" Text="FCF" />
                         <TextBlock Grid.Row="1" Grid.Column="4" Classes="value" Text="{Binding AvgFreeCashFlowGrowth, StringFormat='{}{0}%'}" />
-                        <TextBlock Grid.Row="2" Grid.Column="3" Classes="label" Text="Operating margin" />
+                        <TextBlock Grid.Row="2" Grid.Column="3" Classes="label" Text="Op. margin" ToolTip.Tip="Operating margin" />
                         <TextBlock Grid.Row="2" Grid.Column="4" Classes="value" Text="{Binding AvgOperatingMarginGrowth, StringFormat='{}{0}%'}" />
-                        <TextBlock Grid.Row="3" Grid.Column="3" Classes="label" Text="ROIC (average)" />
+                        <TextBlock Grid.Row="3" Grid.Column="3" Classes="label" Text="Avg ROIC" />
                         <TextBlock Grid.Row="3" Grid.Column="4" Classes="value" Text="{Binding AvgROIC, StringFormat='{}{0}%'}" />
                     </Grid>
                 </StackPanel>
             </Border>
 
             <Border Grid.Column="1" Classes="card">
-                <DockPanel>
-                    <TextBlock DockPanel.Dock="Top" Classes="section" Text="Valuation inputs" />
-                    <Button DockPanel.Dock="Bottom" Classes="accent" Content="Recalculate intrinsic value"
-                            Command="{Binding RecalculateCommand}"
-                            HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" Margin="0,12,0,0" />
-                    <Grid Classes="form" ColumnDefinitions="Auto,Auto,*" RowDefinitions="Auto,Auto,Auto,Auto">
-                        <Grid.Styles>
-                            <Style Selector="TextBlock.label:not(.caption)">
-                                <Setter Property="MinWidth" Value="140" />
-                            </Style>
-                        </Grid.Styles>
-                        <TextBlock Grid.Row="0" Classes="label" Text="Discount rate" />
-                        <TextBox Grid.Row="0" Grid.Column="1" Classes="number" Text="{Binding DiscountRate}" />
-                        <TextBlock Grid.Row="0" Grid.Column="2" Classes="label caption" Text="%" />
-
-                        <TextBlock Grid.Row="1" Classes="label" Text="Growth" />
-                        <TextBox Grid.Row="1" Grid.Column="1" Classes="number" Text="{Binding Growth}" />
-                        <TextBlock Grid.Row="1" Grid.Column="2" Classes="label caption" Text="%" />
-
-                        <TextBlock Grid.Row="2" Classes="label" Text="Free cash flow (B)" />
-                        <TextBox Grid.Row="2" Grid.Column="1" Classes="number" Text="{Binding LastFreeCashFlow}" />
-                        <TextBlock Grid.Row="2" Grid.Column="2" Classes="label caption" Text="avg of last 3 years" />
-
-                        <TextBlock Grid.Row="3" Classes="label" Text="Terminal multiple" />
-                        <TextBox Grid.Row="3" Grid.Column="1" Classes="number" Text="{Binding TerminalMultiple}" />
-                        <TextBlock Grid.Row="3" Grid.Column="2" Classes="label caption" Text="× FCF" />
+                <StackPanel>
+                    <TextBlock Classes="section" Text="Valuation inputs" />
+                    <Grid ColumnDefinitions="*,*" RowDefinitions="Auto,Auto,Auto" ColumnSpacing="12" RowSpacing="8">
+                        <StackPanel Classes="field">
+                            <TextBlock Classes="caption" Text="Discount rate %" />
+                            <TextBox Text="{Binding DiscountRate}" />
+                        </StackPanel>
+                        <StackPanel Grid.Column="1" Classes="field">
+                            <TextBlock Classes="caption" Text="Growth %" />
+                            <TextBox Text="{Binding Growth}" />
+                        </StackPanel>
+                        <StackPanel Grid.Row="1" Classes="field">
+                            <TextBlock Classes="caption" Text="Free cash flow (B)" />
+                            <TextBox Text="{Binding LastFreeCashFlow}" ToolTip.Tip="Average of the last 3 years" />
+                        </StackPanel>
+                        <StackPanel Grid.Row="1" Grid.Column="1" Classes="field">
+                            <TextBlock Classes="caption" Text="Terminal multiple (× FCF)" />
+                            <TextBox Text="{Binding TerminalMultiple}" />
+                        </StackPanel>
+                        <Button Grid.Row="2" Grid.ColumnSpan="2" Classes="accent" Content="Recalculate intrinsic value"
+                                Command="{Binding RecalculateCommand}"
+                                HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" Margin="0,4,0,0" />
                     </Grid>
-                </DockPanel>
+                </StackPanel>
             </Border>
 
             <Border Grid.Column="2" Classes="card">
                 <StackPanel>
                     <TextBlock Classes="section" Text="Intrinsic value per share" />
-                    <TextBlock Text="{Binding IntrinsicValue}" FontSize="36" FontWeight="SemiBold" />
-                    <TextBlock Classes="caption" Text="{Binding PriceVsValue}" Margin="0,0,0,14" />
+                    <TextBlock Text="{Binding IntrinsicValue}" FontSize="32" FontWeight="SemiBold" />
+                    <TextBlock Classes="caption" Text="{Binding PriceVsValue}" TextWrapping="Wrap" Margin="0,0,0,10" />
                     <Grid ColumnDefinitions="*,*" ColumnSpacing="12">
                         <StackPanel Spacing="2">
-                            <TextBlock Classes="caption" Text="With 30% margin of safety" />
+                            <TextBlock Classes="caption" Text="30% margin of safety" />
                             <TextBlock Classes="stat" Text="{Binding IntrinsicValue30}" />
                         </StackPanel>
                         <StackPanel Grid.Column="1" Spacing="2">
-                            <TextBlock Classes="caption" Text="With 50% margin of safety" />
+                            <TextBlock Classes="caption" Text="50% margin of safety" />
                             <TextBlock Classes="stat" Text="{Binding IntrinsicValue50}" />
                         </StackPanel>
                     </Grid>

@@ -102,7 +102,7 @@
             <Setter Property="VerticalContentAlignment" Value="Center" />
         </Style>
         <Style Selector="TextBlock.growth">
-            <Setter Property="FontSize" Value="11" />
+            <Setter Property="FontSize" Value="10.5" />
             <Setter Property="Foreground" Value="{StaticResource PositiveText}" />
             <Setter Property="VerticalAlignment" Value="Center" />
         </Style>
